@@ -40,8 +40,9 @@ Best model is automatically selected based on F1-score performance.
    ```
 
 3. **Download the dataset**
-   - Download the Credit Card Fraud Detection dataset from [Kaggle](https://www.kaggle.com/mlg-ulb/creditcardfraud)
+   - Download the Credit Card Fraud Detection dataset from [Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
    - Place `creditcard.csv` in the project root directory
+   - **Note**: The dataset and trained model files are not included in this repository due to size constraints
 
 ## 🎯 Usage
 
@@ -116,11 +117,12 @@ fraud-detection/
 ├── app.py                          # Flask web application
 ├── fraud_detection.py              # ML model training script
 ├── requirements.txt                # Python dependencies
-├── creditcard.csv                  # Dataset (download required)
-├── fraud_detection_model.pkl       # Trained model (generated)
-├── fraud_detection_results.png     # Performance visualizations
+├── creditcard.csv                  # Dataset (download from Kaggle)
+├── fraud_detection_model.pkl       # Trained model (generated after training)
+├── fraud_detection_results.png     # Performance visualizations (generated)
 ├── templates/
 │   └── index.html                  # Web dashboard interface
+├── .gitignore                      # Excludes large files (dataset, model)
 └── README.md                       # This file
 ```
 
@@ -165,11 +167,12 @@ For production use:
 
 ## 📊 Dataset Information
 
-- **Source**: Kaggle Credit Card Fraud Detection
+- **Source**: [Kaggle Credit Card Fraud Detection](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
 - **Size**: ~284,807 transactions
 - **Features**: 30 (28 PCA-transformed + Time + Amount)
 - **Target**: Binary classification (0=Normal, 1=Fraud)
 - **Imbalance**: ~0.17% fraud cases
+- **Note**: Dataset must be downloaded separately due to GitHub file size limits
 
 ## 🤝 Contributing
 
