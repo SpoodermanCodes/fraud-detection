@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FraudGuard V2 - Transaction Fraud Detection</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #fff;
+            line-height: 1.6;
+        }
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px 0;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 40px 20px;
+        }
+        .hero {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+        .section { 
+            margin: 30px 0; 
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .section h2 {
+            margin-bottom: 20px;
+            font-size: 26px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #ffd700;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        button { 
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+        button.secondary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        button.success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        textarea { 
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            width: 100%;
+            font-family: 'Courier New', monospace;
+        }
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 25px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 5px solid #ffd700;
+        }
+        .result-box.fraud {
+            border-left-color: #ff4757;
+            background: rgba(255, 71, 87, 0.2);
+        }
+        .result-box.safe {
+            border-left-color: #2ed573;
+            background: rgba(46, 213, 115, 0.2);
+        }
+        .result-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .loading { 
+            text-align: center;
+            padding: 30px;
+        }
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .error { 
+            background: rgba(255, 71, 87, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ff4757;
+        }
+        .info-box {
+            background: rgba(52, 152, 219, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            margin-top: 15px;
+        }
+        .test-results {
+            margin-top: 20px;
+        }
+        .test-item {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .test-item.correct {
+            border-left: 4px solid #2ed573;
+        }
+        .test-item.incorrect {
+            border-left: 4px solid #ff4757;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="nav">
+            <div class="logo">🛡️ FraudGuard V2</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="hero">
+            <h1>Transaction Fraud Detection System</h1>
+            <p>Advanced AI-powered fraud detection - Now with working predictions!</p>
+        </div>
+        
+        <div class="section">
+            <h2>📊 System Statistics</h2>
+            <div id="stats-container" class="stats-grid">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🔍 Analyze Transaction</h2>
+            <div class="controls">
+                <button onclick="loadSample('random')" class="secondary">Load Random Sample</button>
+                <button onclick="loadSample('fraud')" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);">Load Fraud Sample</button>
+                <button onclick="loadSample('normal')" class="success">Load Normal Sample</button>
+                <button onclick="analyzeTransaction()">Analyze Transaction</button>
+            </div>
+            
+            <div class="info-box">
+                <strong>Test the System:</strong> Click "Load Fraud Sample" to load a real fraudulent transaction, then click "Analyze Transaction" to see if the model correctly identifies it as fraud!
+            </div>
+            
+            <div id="transaction-form-container">
+                <textarea id="transaction-input" rows="5" placeholder="Transaction features will appear here..."></textarea>
+            </div>
+            
+            <div id="analysis-results"></div>
+        </div>
+        
+        <div class="section">
+            <h2>🧪 Run Model Tests</h2>
+            <div class="controls">
+                <button onclick="runTests()">Run 10 Test Predictions</button>
+            </div>
+            <div class="info-box">
+                This will test the model with 5 known fraud and 5 known normal transactions to verify accuracy.
+            </div>
+            <div id="test-results"></div>
+        </div>
+        
+        <div class="section">
+            <h2>📈 Model Information</h2>
+            <div id="model-info-container">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function() {
+            loadStats();
+            loadModelInfo();
+        });
+        
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('stats-container').innerHTML = `
+                        <div class="stat-card">
+                            <div class="stat-label">Total Transactions</div>
+                            <div class="stat-value">${data.total_transactions.toLocaleString()}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Fraud Cases</div>
+                            <div class="stat-value">${data.fraud_count.toLocaleString()}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Normal Cases</div>
+                            <div class="stat-value">${data.normal_count.toLocaleString()}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Fraud Rate</div>
+                            <div class="stat-value">${data.fraud_percentage.toFixed(2)}%</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        async function loadModelInfo() {
+            try {
+                const response = await fetch('/api/model_info');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('model-info-container').innerHTML = `
+                        <p><strong>Model:</strong> ${data.model_name}</p>
+                        <p><strong>Number of Features:</strong> ${data.num_features}</p>
+                        <p><strong>Status:</strong> <span style="color: #2ed573;">✓ Ready for predictions</span></p>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading model info:', error);
+            }
+        }
+        
+        async function loadSample(type) {
+            try {
+                const response = await fetch(`/api/generate_sample?type=${type}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('transaction-input').value = JSON.stringify(data.features);
+                    
+                    const actualLabel = data.actual_class === 1 ? 'FRAUD ⚠️' : 'NORMAL ✓';
+                    const labelColor = data.actual_class === 1 ? '#ff4757' : '#2ed573';
+                    document.getElementById('analysis-results').innerHTML = `
+                        <div class="info-box">
+                            <strong>Sample loaded!</strong> This transaction is actually <strong style="color: ${labelColor};">${actualLabel}</strong> in the dataset.
+                            <br>Click "Analyze Transaction" to see what the model predicts.
+                        </div>
+                    `;
+                } else {
+                    alert('Error loading sample: ' + data.error);
+                }
+            } catch (error) {
+                alert('Network error loading sample');
+            }
+        }
+        
+        async function analyzeTransaction() {
+            const input = document.getElementById('transaction-input').value.trim();
+            
+            if (!input) {
+                alert('Please load a sample first');
+                return;
+            }
+            
+            document.getElementById('analysis-results').innerHTML = `
+                <div class="loading"><div class="spinner"></div><p>Analyzing...</p></div>
+            `;
+            
+            try {
+                let features = JSON.parse(input);
+                
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({features: features})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const isFraud = data.is_fraud;
+                    const probability = data.fraud_probability;
+                    const resultClass = isFraud ? 'fraud' : 'safe';
+                    const icon = isFraud ? '⚠️' : '✅';
+                    const status = isFraud ? 'FRAUDULENT' : 'LEGITIMATE';
+                    const statusColor = isFraud ? '#ff4757' : '#2ed573';
+                    
+                    const percentage = (probability * 100).toFixed(2);
+                    const confidence = probability > 0.8 || probability < 0.2 ? 'High' : probability > 0.6 || probability < 0.4 ? 'Medium' : 'Low';
+                    
+                    document.getElementById('analysis-results').innerHTML = `
+                        <div class="result-box ${resultClass}">
+                            <div class="result-title">
+                                ${icon} Transaction Status: <span style="color: ${statusColor};">${status}</span>
+                            </div>
+                            <p><strong>Fraud Probability:</strong> ${percentage}%</p>
+                            <p><strong>Confidence Level:</strong> ${confidence}</p>
+                            <p><strong>Model Used:</strong> ${data.model_used}</p>
+                            <p><strong>Recommendation:</strong> ${isFraud ? 
+                                '🚨 This transaction shows suspicious patterns. Block and investigate immediately!' : 
+                                '✓ This transaction appears normal. Approve for processing.'}</p>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('analysis-results').innerHTML = 
+                        `<div class="error">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('analysis-results').innerHTML = 
+                    `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function runTests() {
+            document.getElementById('test-results').innerHTML = `
+                <div class="loading"><div class="spinner"></div><p>Running tests...</p></div>
+            `;
+            
+            try {
+                const response = await fetch('/api/test_predictions');
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = `
+                        <div class="result-box">
+                            <div class="result-title">Test Results</div>
+                            <p><strong>Accuracy:</strong> ${data.accuracy.toFixed(1)}% (${data.results.filter(r => r.correct).length}/${data.total_tests} correct)</p>
+                        </div>
+                        <div class="test-results">
+                    `;
+                    
+                    data.results.forEach((result, idx) => {
+                        const correctClass = result.correct ? 'correct' : 'incorrect';
+                        const icon = result.correct ? '✓' : '✗';
+                        html += `
+                            <div class="test-item ${correctClass}">
+                                <div>
+                                    <strong>${icon} Test ${idx + 1}:</strong> 
+                                    Actual: ${result.actual} | 
+                                    Predicted: ${result.predicted} | 
+                                    Probability: ${(result.probability * 100).toFixed(1)}%
+                                </div>
+                                <div style="color: ${result.correct ? '#2ed573' : '#ff4757'};">
+                                    ${result.correct ? 'CORRECT' : 'WRONG'}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    document.getElementById('test-results').innerHTML = html;
+                }
+            } catch (error) {
+                document.getElementById('test-results').innerHTML = 
+                    `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
